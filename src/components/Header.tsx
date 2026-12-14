@@ -9,7 +9,6 @@ const links = [
   { href: "/novidades", label: "Novidades" },
   { href: "/roupa", label: "Roupa" },
   { href: "/acessorios", label: "Acessórios" },
-  { href: "/colecoes", label: "Coleções" },
 ];
 
 export default function Header() {
