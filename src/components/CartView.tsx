@@ -3,9 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart, useHydrated } from "@/lib/cart";
-
-const FREE_SHIPPING_FROM = 25;
-const SHIPPING_COST = 3.9;
+import { FREE_SHIPPING_FROM, shippingFor } from "@/lib/shipping";
 
 export default function CartView() {
   const { lines, count, subtotal, setQuantity, removeItem } = useCart();
@@ -28,7 +26,7 @@ export default function CartView() {
     );
   }
 
-  const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
+  const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
   const missing = FREE_SHIPPING_FROM - subtotal;
 
@@ -122,12 +120,12 @@ export default function CartView() {
           </p>
         )}
 
-        <button
-          disabled
-          className="mt-6 w-full rounded-full bg-white py-4 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:opacity-40"
+        <Link
+          href="/checkout"
+          className="mt-6 block w-full rounded-full bg-white py-4 text-center text-sm font-semibold text-black transition hover:bg-neutral-200"
         >
-          Finalizar compra (em breve)
-        </button>
+          Finalizar compra
+        </Link>
       </aside>
     </div>
   );
