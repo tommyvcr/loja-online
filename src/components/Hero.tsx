@@ -48,7 +48,7 @@ export default function Hero() {
           Roupa para toda a gente.
         </h1>
         <Link
-          href="/colecoes"
+          href="/novidades"
           className="mt-8 inline-block rounded-full bg-white px-7 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200"
         >
           Descobrir coleção
