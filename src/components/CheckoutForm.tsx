@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useCart, useHydrated } from "@/lib/cart";
 import { SHIPPING_COUNTRIES, shippingFor } from "@/lib/shipping";
@@ -22,11 +23,11 @@ const inputClass =
   "mt-1 w-full rounded-lg border border-neutral-700 bg-transparent px-4 py-3 text-sm text-white outline-none transition focus:border-white aria-[invalid=true]:border-red-500";
 
 export default function CheckoutForm() {
-  const { lines, count, subtotal } = useCart();
+  const { lines, count, subtotal, clearCart } = useCart();
+  const router = useRouter();
   const hydrated = useHydrated();
   const [form, setForm] = useState<ShippingDetails>(EMPTY_SHIPPING);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   if (!hydrated) return <div className="mt-10 h-40" />;
@@ -53,43 +54,20 @@ export default function CheckoutForm() {
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
-  async function onSubmit(event: FormEvent) {
+  // Loja de demonstração: não há pagamento, a encomenda é só simulada
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setMessage(null);
 
-    const { shipping: cleaned, errors: found } = validateShipping(form);
+    const { errors: found } = validateShipping(form);
     if (Object.keys(found).length > 0) {
       setErrors(found);
       return;
     }
 
     setSubmitting(true);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: lines.map(({ slug, color, size, quantity }) => ({ slug, color, size, quantity })),
-          shipping: cleaned,
-        }),
-      });
-      const data = (await response.json().catch(() => ({}))) as {
-        url?: string;
-        error?: string;
-        errors?: FieldErrors;
-      };
-
-      if (response.ok && data.url) {
-        // Vai para a página de pagamento do Stripe; o carrinho só é limpo depois de pagar
-        window.location.assign(data.url);
-        return;
-      }
-      if (data.errors) setErrors(data.errors);
-      setMessage(data.error ?? "Algo correu mal. Tenta de novo.");
-    } catch {
-      setMessage("Sem ligação. Verifica a internet e tenta de novo.");
-    }
-    setSubmitting(false);
+    const firstName = form.name.trim().split(/\s+/)[0];
+    clearCart();
+    router.push(`/checkout/sucesso?nome=${encodeURIComponent(firstName)}`);
   }
 
   return (
@@ -174,21 +152,15 @@ export default function CheckoutForm() {
           </div>
         </dl>
 
-        {message && (
-          <p role="alert" className="mt-4 text-sm text-red-400">
-            {message}
-          </p>
-        )}
-
         <button
           type="submit"
           disabled={submitting}
           className="mt-6 w-full rounded-full bg-white py-4 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-wait disabled:opacity-60"
         >
-          {submitting ? "A redirecionar…" : "Pagar com Stripe"}
+          Confirmar encomenda
         </button>
         <p className="mt-3 text-center text-xs text-neutral-500">
-          O pagamento é feito na página segura do Stripe.
+          Loja de demonstração: nenhum pagamento é feito.
         </p>
         <Link
           href="/carrinho"

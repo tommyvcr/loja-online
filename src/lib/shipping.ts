@@ -1,4 +1,4 @@
-// Regras de envio partilhadas pelo carrinho, pelo checkout e pelo servidor
+// Regras de envio partilhadas pelo carrinho, e pelo checkout
 export const FREE_SHIPPING_FROM = 25;
 export const SHIPPING_COST = 3.9;
 

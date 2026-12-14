@@ -1,14 +1,6 @@
-import { getProductBySlug, type Product } from "@/data/products";
 import { SHIPPING_COUNTRIES, type ShippingCountry } from "@/lib/shipping";
 
-// Formato do pedido enviado pela página de checkout para /api/checkout
-
-export type CheckoutItem = {
-  slug: string;
-  color: string;
-  size: string;
-  quantity: number;
-};
+// Dados de contacto e morada pedidos na página de checkout
 
 export type ShippingDetails = {
   name: string;
@@ -21,15 +13,6 @@ export type ShippingDetails = {
   country: ShippingCountry;
 };
 
-export type CheckoutRequest = {
-  items: CheckoutItem[];
-  shipping: ShippingDetails;
-};
-
-export type ValidLine = CheckoutItem & { product: Product };
-
-const MAX_QUANTITY = 10;
-const MAX_LINES = 50;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PT_POSTAL_CODE = /^\d{4}-\d{3}$/;
 
@@ -38,7 +21,6 @@ export type FieldErrors = Partial<Record<keyof ShippingDetails, string>>;
 const text = (value: unknown, max = 200) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
-// Usada no browser (para mostrar erros) e no servidor (para não confiar no browser)
 export function validateShipping(input: unknown): {
   shipping: ShippingDetails;
   errors: FieldErrors;
@@ -70,25 +52,4 @@ export function validateShipping(input: unknown): {
   if (shipping.city.length < 2) errors.city = "Indica a localidade.";
 
   return { shipping, errors };
-}
-
-// Confirma cada artigo contra o catálogo: preço, cor e tamanho vêm sempre de products.ts
-export function validateItems(input: unknown): ValidLine[] | null {
-  if (!Array.isArray(input) || input.length === 0 || input.length > MAX_LINES) return null;
-
-  const lines: ValidLine[] = [];
-  for (const raw of input) {
-    if (typeof raw !== "object" || raw === null) return null;
-    const { slug, color, size, quantity } = raw as Record<string, unknown>;
-    if (typeof slug !== "string" || typeof color !== "string" || typeof size !== "string")
-      return null;
-    if (!Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > MAX_QUANTITY)
-      return null;
-
-    const product = getProductBySlug(slug);
-    if (!product || !product.colors.includes(color) || !product.sizes.includes(size)) return null;
-
-    lines.push({ slug, color, size, quantity: quantity as number, product });
-  }
-  return lines;
 }
