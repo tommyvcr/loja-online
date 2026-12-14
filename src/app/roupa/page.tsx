@@ -37,3 +37,4 @@ export default async function RoupaPage({ searchParams }: Props) {
   );
 }
 
+export const instant = false;
